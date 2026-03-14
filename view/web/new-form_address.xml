@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+	<template id="portal_address_form_fields_inherit" inherit_id="portal.address_form_fields">
+		<!-- Reemplaza el contenido interno del template original -->
+		<xpath expr="//t[@t-name='portal.address_form_fields']" position="replace">
+			<!--
+			=======================
+			DATOS DE FACTURACIÓN (EMPRESA)
+			=======================
+			-->
+			<div class="col-12 mt-2 mb-2">
+				<h5 class="mb-1">
+					Datos de facturación (Empresa)
+				</h5>
+				<small class="text-muted">
+					Completa estos datos solo si requieres factura.
+				</small>
+			</div>
+			<!-- Mantener el nodo para compatibilidad con herencias existentes -->
+			<t name="b2b_fields">
+				<div class="w-100" />
+				<!-- Tipo de identificación (empresa) -->
+				<div id="div_identification_type" class="col-lg-6 mb-2">
+					<label class="col-form-label" for="identification_type_select">
+						Tipo de identificación
+					</label>
+					<select id="identification_type_select" name="identification_type_select" class="form-select">
+						<option value="">
+							Seleccione...
+						</option>
+						<option value="4">
+							RUC
+						</option>
+						<option value="5">
+							DNI
+						</option>
+					</select>
+				</div>
+				<!-- Número de identificación (empresa) -->
+				<div id="div_vat" class="col-lg-6 mb-2">
+					<label class="col-form-label" for="o_vat">
+						<t t-out="vat_label" />
+					</label>
+					<input type="text" id="o_vat" name="vat" t-att-value="current_partner.vat" class="form-control" />
+				</div>
+				<!-- Razón social (empresa) -->
+				<div id="company_name_div" class="col-lg-12 mb-2">
+					<label class="col-form-label label-optional" for="o_company_name">
+						Razón social
+					</label>
+					<input id="o_company_name" type="text" name="company_name" t-att-value="current_partner.commercial_company_name" class="form-control" />
+				</div>
+			</t>
+			<div class="w-100" />
+			<!--
+			=======================
+			INFORMACIÓN DE CONTACTO
+			=======================
+			-->
+			<div class="col-12 mt-3 mb-2">
+				<h5 class="mb-1">
+					Información de contacto
+				</h5>
+				<small class="text-muted">
+					Datos para coordinar entrega y confirmaciones.
+				</small>
+			</div>
+			<!-- NUEVO: Tipo y número contacto (solo para consulta API JS) -->
+			<div id="div_contact_identification_type" class="col-lg-6 mb-2">
+				<label class="col-form-label" for="contact_identification_type_select">
+					Tipo de identificación (Contacto)
+				</label>
+				<select id="contact_identification_type_select" class="form-select">
+					<option value="">
+						Seleccione...
+					</option>
+					<option value="5">
+						DNI
+					</option>
+					<option value="4">
+						RUC
+					</option>
+				</select>
+			</div>
+			<div id="div_contact_vat" class="col-lg-6 mb-2">
+				<label class="col-form-label" for="o_vat_contact">
+					Número de identificación (Contacto)
+				</label>
+				<input type="text" id="o_vat_contact" class="form-control" />
+			</div>
+			<div id="div_name" class="col-lg-12 mb-2">
+				<label class="col-form-label" for="o_name">
+					Nombre y apellido
+				</label>
+				<input id="o_name" type="text" name="name" t-att-value="partner_sudo.name" class="form-control" />
+			</div>
+			<div class="w-100" />
+			<div id="div_email" class="col-lg-6 mb-2">
+				<label class="col-form-label" for="o_email">
+					Email
+				</label>
+				<input id="o_email" type="email" name="email" t-att-value="partner_sudo.email" class="form-control" />
+			</div>
+			<div id="div_phone" class="col-lg-6 mb-2">
+				<label class="col-form-label" for="o_phone">
+					Teléfono
+				</label>
+				<input id="o_phone" type="tel" name="phone" t-att-value="partner_sudo.phone" class="form-control" />
+			</div>
+			<div class="w-100" />
+			<!--
+			=======================
+			DIRECCIÓN DE ENTREGA
+			=======================
+			-->
+			<div class="col-12 mt-3 mb-2">
+				<h5 class="mb-1">
+					Dirección de entrega
+				</h5>
+				<small class="text-muted">
+					Indica dónde se entregará el pedido.
+				</small>
+			</div>
+			<div id="div_street" class="col-lg-12 mb-2">
+				<label class="col-form-label" for="o_street">
+					Dirección
+				</label>
+				<input name="street" id="o_street" type="text" class="form-control" t-att-value="partner_sudo.street" />
+			</div>
+			<div id="div_street2" class="col-lg-12 mb-2">
+				<label class="col-form-label label-optional" for="o_street2">
+					Referencia / interior / dpto.
+				</label>
+				<input id="o_street2" type="text" name="street2" class="form-control" t-att-value="partner_sudo.street2" />
+			</div>
+			<div class="w-100" />
+			<!-- País (default Perú si no hay país en partner) -->
+			<div id="div_country" class="col-lg-6 mb-2">
+				<label class="col-form-label" for="o_country_id">
+					País
+				</label>
+				<select id="o_country_id" name="country_id" t-att-class="'pe-none opacity-50 form-select' if not can_edit_country else 'form-select'">
+					<option value="">
+						País...
+					</option>
+					<option t-foreach="countries" t-as="c" t-att-value="c.id" t-att-selected="
+                  c.id == (
+                    (country.id if country else
+                      (partner_sudo.country_id.id if partner_sudo.country_id else
+                        (res_company.country_id.id if res_company.country_id and res_company.country_id.code == 'PE' else False)
+                      )
+                    )
+                  )" t-att-code="c.code" t-out="c.name" />
+				</select>
+			</div>
+			<!-- Departamento/Región (state) -->
+			<div id="div_state" class="col-lg-6 mb-2" t-att-style="not country_states and 'display: none'">
+				<label class="col-form-label label-optional" for="o_state_id">
+					Departamento / Región
+				</label>
+				<select id="o_state_id" name="state_id" class="form-select" data-init="1">
+					<option value="">
+						Seleccione...
+					</option>
+					<option t-foreach="country_states" t-as="s" t-att-value="s.id" t-att-selected="s.id == (int(state_id) if state_id else partner_sudo.state_id.id)" t-out="s.name" />
+				</select>
+			</div>
+			<!-- Slot para l10n_pe (Provincia/Distrito) -->
+			<div id="pe_location_block" class="w-100">
+			</div>
+			<!-- ZIP / City estándar (fuera de PE o fallback) -->
+			<div class="w-100" />
+			<t t-if="zip_before_city">
+				<div id="div_zip" class="col-md-4 mb-2">
+					<label class="col-form-label" for="o_zip">
+						Código postal
+					</label>
+					<input id="o_zip" type="text" name="zip" class="form-control" t-att-value="partner_sudo.zip" />
+				</div>
+			</t>
+			<div id="div_city" class="col-md-8 mb-2">
+				<label class="col-form-label" for="o_city">
+					Ciudad
+				</label>
+				<input id="o_city" type="text" name="city" class="form-control" t-att-value="partner_sudo.city" />
+			</div>
+			<t t-if="not zip_before_city">
+				<div id="div_zip" class="col-md-4 mb-2">
+					<label class="col-form-label" for="o_zip">
+						Código postal
+					</label>
+					<input id="o_zip" type="text" name="zip" class="form-control" t-att-value="partner_sudo.zip" />
+				</div>
+			</t>
+			<!-- Hidden -->
+			<input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+			<input type="hidden" name="address_type" t-att-value="address_type" />
+			<input type="hidden" name="use_delivery_as_billing" t-att-value="use_delivery_as_billing" />
+			<input type="hidden" name="parent_id" t-att-value="parent_id" />
+			<t t-if="partner_id">
+				<input type="hidden" name="partner_id" t-att-value="partner_id" />
+			</t>
+			<t t-if="callback">
+				<input type="hidden" name="callback" t-att-value="callback" />
+			</t>
+			<input type="hidden" name="required_fields" t-att-value="'name,email'" />
+		</xpath>
+	</template>
+	<template id="template_peru_direccion" name="template_peru_direccion" inherit_id="l10n_pe.address_form_fields">
+		<xpath expr="//div[@id='div_state']" position="replace">
+			<div id="div_state" position="after">
+				<t t-if="res_company.country_id.code == 'PE'">
+					<div class="w-100">
+					</div>
+					<div id="div_city_id" class="col-lg-6 mb-3" t-att-style="(country and country.code != 'PE') and 'display:none;'">
+						<label class="col-form-label" for="city_id">
+							Provincia
+						</label>
+						<select id="city_id" name="city_id" class="form-select" data-init="1">
+							<option value="">
+								Provincia...
+							</option>
+							<option t-foreach="state_cities" t-as="city" t-att-value="city.id" t-att-selected="city.id == partner_sudo.city_id.id" t-out="city.name" />
+						</select>
+					</div>
+					<div id="div_district" class="col-lg-6 mb-3" t-att-style="((country and country.code != 'PE') or not city) and 'display:none;'">
+						<label class="col-form-label" for="l10n_pe_district">
+							Distrito
+						</label>
+						<select id="l10n_pe_district" name="l10n_pe_district" class="form-select" data-init="1">
+							<option value="">
+								Distrito...
+							</option>
+							<option t-foreach="city_districts" t-as="district" t-att-value="district.id" t-att-selected="district.id == partner_sudo.l10n_pe_district.id" t-att-data-zip="district.code" t-out="district.name" />
+						</select>
+					</div>
+				</t>
+			</div>
+		</xpath>
+	</template>
+</odoo>
